@@ -153,9 +153,38 @@ if("crypto" IN_LIST loom_built)
   target_link_libraries(loom PUBLIC OpenSSL::Crypto vodozemac::vodozemac)
 endif()
 target_link_libraries(loom PUBLIC knot splice)
-target_compile_options(loom PUBLIC
-  $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-fconstexpr-steps=${LOOM_CONSTEXPR_STEPS}>
-  $<$<AND:$<COMPILE_LANG_AND_ID:CXX,Clang>,$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,23>>:-fno-experimental-new-constant-interpreter>)
+# Its constexpr flags.
+set(loom_constexpr_flags
+  "$<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-fconstexpr-steps=${LOOM_CONSTEXPR_STEPS}>")
+target_compile_options(loom PUBLIC ${loom_constexpr_flags})
+# The same flags put on its dependencies, in place of their own -- found
+# built here or installed -- so that whatever links it takes one set, its
+# own; said again in its installed package (EXTRA), for a consumer that finds
+# it there.
+set(loom_constexpr_on [=[
+foreach(dependency IN ITEMS @deps@)
+  if(TARGET ${dependency})
+    get_target_property(aliased ${dependency} ALIASED_TARGET)
+    if(aliased)
+      set(dependency ${aliased})
+    endif()
+    get_target_property(options ${dependency} INTERFACE_COMPILE_OPTIONS)
+    if(NOT options)
+      set(options "")
+    endif()
+    list(FILTER options EXCLUDE REGEX "constexpr-steps|new-constant-interpreter")
+    list(APPEND options @flags@)
+    set_target_properties(${dependency} PROPERTIES INTERFACE_COMPILE_OPTIONS "${options}")
+  endif()
+endforeach()
+]=])
+set(deps "knot splice")
+set(flags "")
+foreach(flag IN LISTS loom_constexpr_flags)
+  string(APPEND flags " \"${flag}\"")
+endforeach()
+string(CONFIGURE "${loom_constexpr_on}" loom_constexpr_on @ONLY)
+cmake_language(EVAL CODE "${loom_constexpr_on}")
 
 if("bot" IN_LIST loom_built)
   cme_find_package(Boost COMPONENTS asio beast context REQUIRED)
@@ -218,5 +247,5 @@ if(LOOM_INSTALL)
       list(APPEND loom_aliases loom_cs_${CMAKE_MATCH_1})
     endif()
   endforeach()
-  cme_install_package(loom ALIASES ${loom_aliases})
+  cme_install_package(loom ALIASES ${loom_aliases} EXTRA "${loom_constexpr_on}")
 endif()
