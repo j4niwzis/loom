@@ -24,11 +24,11 @@
       "url": "https://github.com/j4niwzis/googletest-modules.git"
     },
     "knot": {
-      "commit": "8dc96aa3051370ff3fe873d7b3dd5edf3ef0c411",
+      "commit": "6a5660a0b26a28e1a1e63df863bc0916e73faeeb",
       "url": "https://github.com/j4niwzis/knot.git"
     },
     "splice": {
-      "commit": "e6c656ec5153e2be09ed8308b94fd82f7d8a7094",
+      "commit": "6a070665884b39cac2b209d7c14dd91b34d994c6",
       "url": "https://github.com/j4niwzis/splice.git"
     },
     "vodozemac": {
