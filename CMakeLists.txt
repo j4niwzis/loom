@@ -154,7 +154,8 @@ if("crypto" IN_LIST loom_built)
 endif()
 target_link_libraries(loom PUBLIC knot splice)
 target_compile_options(loom PUBLIC
-  $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-fconstexpr-steps=${LOOM_CONSTEXPR_STEPS}>)
+  $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-fconstexpr-steps=${LOOM_CONSTEXPR_STEPS}>
+  $<$<AND:$<COMPILE_LANG_AND_ID:CXX,Clang>,$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,23>>:-fno-experimental-new-constant-interpreter>)
 
 if("bot" IN_LIST loom_built)
   cme_find_package(Boost COMPONENTS asio beast context REQUIRED)
